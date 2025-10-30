@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Crop Advisory System</title>
+</head>
+<body style="font-family: Arial; text-align: center;">
+  <h2>🌾 Smart Crop Advisory System</h2>
+
+  <h3>Farmer Registration</h3>
+  <input id="name" placeholder="Name" />
+  <input id="location" placeholder="Location" />
+  <input id="phone" placeholder="Phone" />
+  <button onclick="register()">Register</button>
+
+  <h3>Crop Selection</h3>
+  <input id="ph" placeholder="Enter soil pH" />
+  <button onclick="crop()">Recommend Crop</button>
+  <p id="cropResult"></p>
+
+  <h3>Fertilizer & Pesticide</h3>
+  <input id="cropName" placeholder="Enter crop name" />
+  <button onclick="advice()">Get Advice</button>
+  <p id="adviceResult"></p>
+
+  <h3>Weather Alert</h3>
+  <input id="city" placeholder="Enter city" />
+  <button onclick="weather()">Check Weather</button>
+  <p id="weatherResult"></p>
+
+  <h3>Pest Detection</h3>
+  <input type="file" id="pestImage" />
+  <button onclick="uploadImage()">Upload</button>
+  <p id="imageResult"></p>
+
+  <script>
+    const API = "http://localhost:5000";
+
+    async function register() {
+      const res = await fetch(API + "/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value,
+          location: location.value,
+          phone: phone.value,
+        }),
+      });
+      alert("Farmer registered successfully!");
+    }
+
+    async function crop() {
+      const res = await fetch(API + "/crop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ soilPH: parseFloat(ph.value) }),
+      });
+      const data = await res.json();
+      cropResult.innerText = "Recommended Crop: " + data.recommendedCrop;
+    }
+
+    async function advice() {
+      const res = await fetch(API + "/advice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ crop: cropName.value }),
+      });
+      const data = await res.json();
+      adviceResult.innerText = `Fertilizer: ${data.fertilizer}, Pesticide: ${data.pesticide}`;
+    }
+
+    async function weather() {
+      const res = await fetch(API + "/weather/" + city.value);
+      const data = await res.json();
+      weatherResult.innerText = `Weather in ${data.city}: ${data.temp}°C, ${data.condition}`;
+    }
+
+    async function uploadImage() {
+      const form = new FormData();
+      form.append("pestImage", pestImage.files[0]);
+      const res = await fetch(API + "/upload", { method: "POST", body: form });
+      const data = await res.json();
+      imageResult.innerText = data.prediction;
+    }
+  </script>
+</body>
+</html>
